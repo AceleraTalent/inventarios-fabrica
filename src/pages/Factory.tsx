@@ -55,7 +55,7 @@ function FactoryProduction() {
   }
   const save = () => {
     saveWeeklyProduction(values)
-    toast.success("Producción semanal actualizada", { description: `${formatNumber(total)} unidades cargadas` })
+    toast.success("Producción semanal actualizada", { description: "Las unidades ya están disponibles en Tienda para vender" })
   }
 
   return (

@@ -156,8 +156,9 @@ export function InventoryProvider({ children }: { children: ReactNode }) {
         const v = values[p.id]
         if (v === undefined || v === p.weekProduction) return p
         const delta = v - p.weekProduction
-        events.push({ productId: p.id, type: "Producción", detail: `${delta > 0 ? "+" : ""}${delta} fábrica`, tone: "factory" })
-        return { ...p, weekProduction: v, factory: Math.max(0, p.factory + delta) }
+        events.push({ productId: p.id, type: "Producción", detail: `${delta > 0 ? "+" : ""}${delta} producidas`, tone: "factory" })
+        events.push({ productId: p.id, type: "Recepción", detail: `${delta > 0 ? "+" : ""}${delta} disponibles en tienda`, tone: "store" })
+        return { ...p, weekProduction: v, store: Math.max(0, p.store + delta) }
       })
       return addHistory(next, events)
     })

@@ -294,7 +294,7 @@ const ACTIONS: Record<string, (c: Client, b: Body) => Promise<void>> = {
     await log(c, p.id, "Producción", `+${qty} fábrica`, "factory")
   },
 
-  // Carga semanal: ajusta fábrica por la diferencia con lo ya cargado
+  // Carga semanal: lo producido (diferencia con lo ya cargado) queda disponible en tienda
   async weeklyProduction(c, b) {
     const values = b.values as Record<string, unknown>
     if (!values || typeof values !== "object") throw new HttpError(400, "Valores inválidos")
@@ -303,8 +303,10 @@ const ACTIONS: Record<string, (c: Client, b: Body) => Promise<void>> = {
       const next = nonNegInt(v, "La producción")
       const delta = next - p.week_production
       if (delta === 0) continue
-      await c.query("UPDATE products SET week_production = $2, factory = GREATEST(0, factory + $3) WHERE id = $1", [id, next, delta])
-      await log(c, id, "Producción", `${delta > 0 ? "+" : ""}${delta} fábrica`, "factory")
+      if (p.store + delta < 0) throw new HttpError(409, `${p.name}: no se puede reducir la producción, el stock de tienda quedaría negativo`)
+      await c.query("UPDATE products SET week_production = $2, store = store + $3 WHERE id = $1", [id, next, delta])
+      await log(c, id, "Producción", `${delta > 0 ? "+" : ""}${delta} producidas`, "factory")
+      await log(c, id, "Recepción", `${delta > 0 ? "+" : ""}${delta} disponibles en tienda`, "store")
     }
   },
 
